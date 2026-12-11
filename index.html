@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #333;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+.container {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0001;
+    text-align: center;
+}
+
+.card h2 {
+    color: #2563eb;
+    font-size: 30px;
+    margin-top: 10px;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+.panel h2 {
+    margin-bottom: 18px;
+    color: #172554;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 3px;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.delete {
+    background: #dc2626;
+}
+
+.return {
+    background: #16a34a;
+}
+
+.search {
+    max-width: 400px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #eff6ff;
+    color: #172554;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.status {
+    color: #16a34a;
+    font-weight: bold;
+}
+
+footer {
+    background: #172554;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 30px;
+}
+
+@media(max-width:600px) {
+    header h1 {
+        font-size: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Library Management System</h1>
+    <p>Manage Books, Students and Library Records</p>
+</header>
+
+<div class="container">
+
+    <!-- DASHBOARD -->
+    <div class="dashboard">
+
+        <div class="card">
+            <p>Total Books</p>
+            <h2 id="totalBooks">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Available Books</p>
+            <h2 id="availableBooks">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Issued Books</p>
+            <h2 id="issuedBooks">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Students</p>
+            <h2 id="totalStudents">0</h2>
+        </div>
+
+    </div>
+
+    <!-- ADD BOOK -->
+    <div class="panel">
+        <h2>➕ Add New Book</h2>
+
+        <div class="form-grid">
+            <input id="bookName" placeholder="Book Name">
+            <input id="author" placeholder="Author Name">
+            <input id="bookId" placeholder="Book ID">
+            <input id="category" placeholder="Category">
+        </div>
+
+        <button onclick="addBook()">Add Book</button>
+    </div>
+
+    <!-- ADD STUDENT -->
+    <div class="panel">
+        <h2>👨‍🎓 Register Student</h2>
+
+        <div class="form-grid">
+            <input id="studentName" placeholder="Student Name">
+            <input id="studentId" placeholder="Student ID">
+            <input id="studentClass" placeholder="Class / Department">
+        </div>
+
+        <button onclick="addStudent()">Register Student</button>
+    </div>
+
+    <!-- BOOK LIST -->
+    <div class="panel">
+        <h2>📖 Book Collection</h2>
+
+        <input class="search" id="bookSearch"
+        placeholder="Search books..."
+        oninput="displayBooks()">
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Book ID</th>
+                        <th>Book Name</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="bookTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- STUDENT LIST -->
+    <div class="panel">
+        <h2>🎓 Student Records</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Class</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ISSUE BOOK -->
+    <div class="panel">
+        <h2>📤 Issue Book</h2>
+
+        <div class="form-grid">
+            <select id="issueBook"></select>
+            <select id="issueStudent"></select>
+        </div>
+
+        <button onclick="issueBook()">Issue Book</button>
+    </div>
+
+    <!-- ISSUE RECORDS -->
+    <div class="panel">
+        <h2>📋 Issued Book Records</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Student</th>
+                        <th>Issue Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="issueTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 Library Management System | All Rights Reserved</p>
+</footer>
+
+<script>
+
+// DATABASE
+let books = JSON.parse(localStorage.getItem("books")) || [];
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let issues = JSON.parse(localStorage.getItem("issues")) || [];
+
+function saveData() {
+    localStorage.setItem("books", JSON.stringify(books));
+    localStorage.setItem("students", JSON.stringify(students));
+    localStorage.setItem("issues", JSON.stringify(issues));
+}
+
+// ADD BOOK
+function addBook() {
+    let name = document.getElementById("bookName").value.trim();
+    let author = document.getElementById("author").value.trim();
+    let id = document.getElementById("bookId").value.trim();
+    let category = document.getElementById("category").value.trim();
+
+    if(!name || !author || !id || !category) {
+        alert("Please fill all book details!");
+        return;
+    }
+
+    if(books.some(b => b.id === id)) {
+        alert("Book ID already exists!");
+        return;
+    }
+
+    books.push({
+        id, name, author, category, available: true
+    });
+
+    saveData();
+    clearInputs(["bookName","author","bookId","category"]);
+    render();
+}
+
+// ADD STUDENT
+function addStudent() {
+    let name = document.getElementById("studentName").value.trim();
+    let id = document.getElementById("studentId").value.trim();
+    let cls = document.getElementById("studentClass").value.trim();
+
+    if(!name || !id || !cls) {
+        alert("Please fill all student details!");
+        return;
+    }
+
+    if(students.some(s => s.id === id)) {
+        alert("Student ID already exists!");
+        return;
+    }
+
+    students.push({id, name, cls});
+
+    saveData();
+    clearInputs(["studentName","studentId","studentClass"]);
+    render();
+}
+
+// CLEAR INPUTS
+function clearInputs(ids) {
+    ids.forEach(id => document.getElementById(id).value = "");
+}
+
+// DISPLAY BOOKS
+function displayBooks() {
+    let search = document.getElementById("bookSearch").value.toLowerCase();
+
+    let filtered = books.filter(b =>
+        b.name.toLowerCase().includes(search) ||
+        b.author.toLowerCase().includes(search) ||
+        b.id.toLowerCase().includes(search)
+    );
+
+    document.getElementById("bookTable").innerHTML =
+    filtered.map(b => `
+        <tr>
+            <td>${escapeHTML(b.id)}</td>
+            <td>${escapeHTML(b.name)}</td>
+            <td>${escapeHTML(b.author)}</td>
+            <td>${escapeHTML(b.category)}</td>
+            <td class="status">
+                ${b.available ? "Available" : "Issued"}
+            </td>
+            <td>
+                <button class="delete"
+                onclick="deleteBook('${encodeURIComponent(b.id)}')">
+                Delete</button>
+            </td>
+        </tr>
+    `).join("");
+}
+
+// DISPLAY STUDENTS
+function displayStudents() {
+    document.getElementById("studentTable").innerHTML =
+    students.map(s => `
+        <tr>
+            <td>${escapeHTML(s.id)}</td>
+            <td>${escapeHTML(s.name)}</td>
+            <td>${escapeHTML(s.cls)}</td>
+            <td>
+                <button class="delete"
+                onclick="deleteStudent('${encodeURIComponent(s.id)}')">
+                Delete</button>
+            </td>
+        </tr>
+    `).join("");
+}
+
+// ISSUE BOOK
+function issueBook() {
+    let bookId = document.getElementById("issueBook").value;
+    let studentId = document.getElementById("issueStudent").value;
+
+    let book = books.find(b => b.id === bookId);
+    let student = students.find(s => s.id === studentId);
+
+    if(!book || !student) {
+        alert("Please add a book and student first!");
+        return;
+    }
+
+    if(!book.available) {
+        alert("This book is already issued!");
+        return;
+    }
+
+    book.available = false;
+
+    issues.push({
+        bookId: book.id,
+        studentId: student.id,
+        date: new Date().toLocaleDateString()
+    });
+
+    saveData();
+    render();
+    alert("Book issued successfully!");
+}
+
+// RETURN BOOK
+function returnBook(index) {
+    let issue = issues[index];
+
+    let book = books.find(b => b.id === issue.bookId);
+
+    if(book) book.available = true;
+
+    issues.splice(index, 1);
+
+    saveData();
+    render();
+}
+
+// DISPLAY ISSUES
+function displayIssues() {
+    document.getElementById("issueTable").innerHTML =
+    issues.map((issue, index) => {
+        let book = books.find(b => b.id === issue.bookId);
+        let student = students.find(s => s.id === issue.studentId);
+
+        return `
+            <tr>
+                <td>${escapeHTML(book ? book.name : "Deleted book")}</td>
+                <td>${escapeHTML(student ? student.name : "Deleted student")}</td>
+                <td>${escapeHTML(issue.date)}</td>
+                <td>
+                    <button class="return"
+                    onclick="returnBook(${index})">
+                    Return</button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+// DELETE BOOK
+function deleteBook(id) {
+    id = decodeURIComponent(id);
+
+    if(issues.some(i => i.bookId === id)) {
+        alert("Return this book before deleting it!");
+        return;
+    }
+
+    if(confirm("Delete this book?")) {
+        books = books.filter(b => b.id !== id);
+        saveData();
+        render();
+    }
+}
+
+// DELETE STUDENT
+function deleteStudent(id) {
+    id = decodeURIComponent(id);
+
+    if(issues.some(i => i.studentId === id)) {
+        alert("This student has an issued book!");
+        return;
+    }
+
+    if(confirm("Delete this student?")) {
+        students = students.filter(s => s.id !== id);
+        saveData();
+        render();
+    }
+}
+
+// PREVENT HTML INJECTION
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// UPDATE DASHBOARD
+function updateDashboard() {
+    document.getElementById("totalBooks").textContent = books.length;
+
+    document.getElementById("availableBooks").textContent =
+        books.filter(b => b.available).length;
+
+    document.getElementById("issuedBooks").textContent = issues.length;
+
+    document.getElementById("totalStudents").textContent = students.length;
+}
+
+// UPDATE DROPDOWNS
+function updateDropdowns() {
+    let bookSelect = document.getElementById("issueBook");
+    let studentSelect = document.getElementById("issueStudent");
+
+    bookSelect.innerHTML = '<option value="">Select Book</option>' +
+        books.filter(b => b.available).map(b =>
+            `<option value="${escapeHTML(b.id)}">${escapeHTML(b.name)} (${escapeHTML(b.id)})</option>`
+        ).join("");
+
+    studentSelect.innerHTML = '<option value="">Select Student</option>' +
+        students.map(s =>
+            `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)} (${escapeHTML(s.id)})</option>`
+        ).join("");
+}
+
+// RENDER ALL
+function render() {
+    displayBooks();
+    displayStudents();
+    displayIssues();
+    updateDashboard();
+    updateDropdowns();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
